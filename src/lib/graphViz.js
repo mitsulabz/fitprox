@@ -19,6 +19,19 @@ export function initGraphViz(root, seed) {
     [Date.UTC(2026,9,10),"Monteux"],[Date.UTC(2026,9,11),""],[Date.UTC(2026,10,1),"TOULOUSE"]] : [];
   const nearest = (opts, v) => opts.reduce((b, o) => (Math.abs(o - v) < Math.abs(b - v) ? o : b), opts[0]);
 
+  /* Période repérée sur les graphiques : novembre 2026, début de la créatine.
+     La créatine retient de l'eau dans le muscle (souvent 1 à 2 kg sur la balance) :
+     la bande évite de confondre cette prise avec de la graisse. */
+  const MARK = OWNER ? { from: Date.UTC(2026, 10, 1), to: Date.UTC(2026, 11, 1) - DAY, label: 'créatine' } : null;
+  function markBand(X, t0, t1, top, PH, withLabel) {
+    if (!MARK || MARK.to < t0 || MARK.from > t1) return '';
+    const a = X(Math.max(MARK.from, t0)), b = X(Math.min(MARK.to, t1));
+    if (!(b > a)) return '';
+    const out = [`<rect x="${a.toFixed(1)}" y="${top}" width="${(b - a).toFixed(1)}" height="${PH}" class="mark"/>`];
+    if (withLabel) out.push(`<text x="${((a + b) / 2).toFixed(1)}" y="${(top - 4).toFixed(1)}" class="marktx" text-anchor="middle">${MARK.label}</text>`);
+    return out.join('');
+  }
+
   const PER_ALL = !OWNER ? [
     {id:'G', titre:'Les 3 prochains mois', t0:TODAY, t1:TODAY + 91*DAY, daily:true,
      note:"jour par jour · à partir d'aujourd'hui", app:nearest(OPTSA, BASE0 - 400), def:400, acts:[]}
@@ -66,7 +79,7 @@ export function initGraphViz(root, seed) {
 <h2>Historique réel</h2>
 <div class="h2sub" id="histSub">Tes pesées et masse grasse saisies dans Suivi</div>
 <div class="cw" id="histCw"></div>
-<div class="legend"><span><span class="sw" style="border-color:var(--s1)"></span>poids</span><span><span class="sw" style="border-color:var(--s2)"></span>masse grasse</span><span><span class="sw" style="border-color:var(--s3)"></span>poids ajusté (glycogène)</span>${(seed.fiber||[]).length ? '<span><span class="sw" style="border-color:var(--s4)"></span>fibres (g/jour)</span>' : ''}</div>
+<div class="legend"><span><span class="sw" style="border-color:var(--s1)"></span>poids</span><span><span class="sw" style="border-color:var(--s2)"></span>masse grasse</span><span><span class="sw" style="border-color:var(--s3)"></span>poids ajusté (glycogène)</span>${(seed.fiber||[]).length ? '<span><span class="sw" style="border-color:var(--s4)"></span>fibres (g/jour)</span>' : ''}${MARK ? `<span><span class="swm"></span>${MARK.label} (nov.)</span>` : ''}</div>
 <div id="waterBanner"></div>
 </section>
 <h2 style="margin:30px 0 2px">Prévisionnel</h2>
@@ -145,6 +158,7 @@ ${OWNER ? `<p class="note"><strong>Le coût des activités.</strong> Valeurs par
         S.push(`<text x="${PL-8}" y="${(Y(v)+4).toFixed(1)}" class="tk" text-anchor="end">${(+v.toFixed(1)).toString().replace('.',',')}</text>`);
       }
       ticks.forEach(t=>S.push(`<line x1="${X(t).toFixed(1)}" x2="${X(t).toFixed(1)}" y1="${top}" y2="${top+PH}" class="grv"/>`));
+      S.push(markBand(X, t0, t1, top, PH, pi === 0));
       if(pi===1){ [20,15].forEach(p=>{ const vv=C.map(c=>c.f/c.w*100), idx=vv.findIndex(x=>x<=p);
           if(idx>0){ const v=C[idx].f; if(v>lo&&v<hi){
             S.push(`<line x1="${PL}" x2="${W-PR}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" class="ref"/>`);
@@ -223,7 +237,7 @@ ${OWNER ? `<p class="note"><strong>Le coût des activités.</strong> Valeurs par
         <span><span class="sw" style="border-color:var(--s3)"></span>apport</span>
         <span><span class="swb"></span>incertitude (6 950 – 7 600 kcal/kg)</span>
         <span><span style="width:9px;height:9px;border-radius:50%;background:var(--text-secondary);border:2px solid var(--surface-1);display:inline-block"></span>tes pesées réelles</span>
-        ${P.daily && OWNER?'<span style="opacity:.75">┊ compétitions</span>':''}</div>
+        ${P.daily && OWNER?'<span style="opacity:.75">┊ compétitions</span>':''}${MARK ? `<span><span class="swm"></span>${MARK.label} (nov.)</span>` : ''}</div>
        <div class="cw"></div>
        <details><summary>Voir le détail</summary><div class="tbl"></div></details>`;
       host.appendChild(sec);
@@ -309,6 +323,7 @@ ${OWNER ? `<p class="note"><strong>Le coût des activités.</strong> Valeurs par
         S.push(`<text x="${PL-8}" y="${(Y(v)+4).toFixed(1)}" class="tk" text-anchor="end">${(+v.toFixed(1)).toString().replace('.',',')}</text>`);
       }
       ticks.forEach(t=>S.push(`<line x1="${X(t).toFixed(1)}" x2="${X(t).toFixed(1)}" y1="${top}" y2="${top+PH}" class="grv"/>`));
+      S.push(markBand(X, t0, t1, top, PH, pi === 0));
       if(isFi&&fiT){
         S.push(`<line x1="${PL}" x2="${W-PR}" y1="${Y(fiT).toFixed(1)}" y2="${Y(fiT).toFixed(1)}" class="ref"/>`);
         S.push(`<text x="${PL+4}" y="${(Y(fiT)-4).toFixed(1)}" class="reftx" text-anchor="start">objectif ${fiT} g</text>`);

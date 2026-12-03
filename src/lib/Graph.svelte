@@ -158,6 +158,9 @@
   .graph-root .cmptx { font:9.5px ui-sans-serif,sans-serif; fill:var(--text-muted); }
   .graph-root .obj { stroke:var(--s2); stroke-width:1.5; opacity:.75; }
   .graph-root .crs { stroke:var(--text-muted); stroke-width:1; stroke-dasharray:3 3; }
+  .graph-root .mark { fill:var(--s3); opacity:.12; }
+  .graph-root .marktx { font:9.5px ui-sans-serif,sans-serif; fill:var(--s3); font-weight:600; }
+  .graph-root .swm { width:20px; height:11px; background:var(--s3); opacity:.3; border-radius:3px; }
   .graph-root .water-banner { margin-top:8px; font-size:12.5px; color:var(--text-primary); background:var(--surface-2); border:1px solid var(--s1); border-radius:9px; padding:8px 11px; }
   .graph-root .note { font-size:12.5px; color:var(--text-secondary); border-left:3px solid var(--line); padding-left:12px; margin:16px 0 4px; }
   .graph-root details { margin-top:16px; }
